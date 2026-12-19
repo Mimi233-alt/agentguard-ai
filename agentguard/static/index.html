@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentGuard AI — Salle de contrôle</title>
+<style>
+:root{--ink:#1b2540;--paper:#eef1f6;--panel:#fff;--line:#d9dee8;--text:#1a2133;--muted:#5d6881;--soft:#f7f8fb;--soft2:#e6eaf2;--hover:#f3f5fb;--allow:#0e8f7a;--allow-bg:#dff3ee;--deny:#c4344b;--deny-bg:#fae3e7;--wait:#b9780f;--wait-bg:#fbefd5;--accent:#3b54d6;--violet:#8a63d2;--mono:Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;display:flex;background:var(--paper);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.side{width:236px;flex:none;background:var(--ink);color:#c9d1ea;display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:11px;align-items:center;padding:2px 8px 18px;margin-bottom:14px;border-bottom:1px solid #ffffff1f;color:#fff}
+.brand b{display:block;font-size:16px}.brand small{color:#8e9bc4}
+.logo{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#3b54d6,#7a5cf0);display:grid;place-items:center}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{display:flex;align-items:center;gap:11px;background:none;border:0;border-radius:6px;padding:10px 11px;text-align:left;cursor:pointer;color:#c9d1ea}
+.nav button:hover{background:#ffffff14}
+.nav button[aria-current]{background:#ffffff1f;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 #8fa2ff}
+.count{margin-left:auto;background:var(--wait);color:#1b1500;border-radius:9px;font-size:12px;padding:0 7px}
+.foot{margin-top:auto;font-size:12px;color:#8e9bc4;padding-top:12px;border-top:1px solid #ffffff1f;line-height:1.7}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#35d0a8;margin-right:7px}
+.content{flex:1;min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:13px 28px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{margin:0;font-size:19px}.top small{color:var(--muted);display:block}
+.acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 13px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}.btn.d{background:var(--deny);border-color:var(--deny);color:#fff}.btn.g{background:var(--allow);border-color:var(--allow);color:#fff}.btn.s{padding:4px 10px;font-size:13px}
+main{padding:24px 28px 56px;max-width:1300px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:18px;box-shadow:0 1px 3px #1b25400f}
+.panel h2{margin:0 0 3px;font-size:15px}.hint{margin:0 0 14px;color:var(--muted);font-size:13px}
+.g2,.g3{display:grid;gap:18px;margin-top:18px}.g2{grid-template-columns:1.25fr 1fr}.g3{grid-template-columns:.9fr 1.3fr 1.2fr}
+.hero{border-radius:9px;padding:22px 24px;color:#e9edff;background:radial-gradient(900px 260px at 85% -20%,#4a5fe0,transparent 60%),linear-gradient(135deg,#17203f,#232f63)}
+.hero h2{margin:0;font-size:22px;color:#fff}.hero p{margin:4px 0 20px;color:#aab6e6;max-width:640px}
+.pipe{display:flex;align-items:stretch}
+.node{flex:1;min-width:0;border:1px solid #ffffff2e;background:#ffffff12;border-radius:8px;padding:12px 14px;transition:.25s}
+.node b{display:flex;align-items:center;gap:8px;color:#fff}.node small{display:block;color:#aab6e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node.on{border-color:#9fb0ff;background:#ffffff22;box-shadow:0 0 0 3px #8fa2ff40,0 0 22px #6c82ff55}
+.link{width:46px;flex:none;position:relative;align-self:center;height:2px;background:#ffffff33}
+.link i{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:#9fb0ff;opacity:0}
+.flying .link i{opacity:1;animation:dot 1.1s linear infinite}
+@keyframes dot{to{left:calc(100% - 8px)}}
+.outs{display:grid;gap:7px;width:168px;flex:none}
+.out{display:flex;align-items:center;gap:9px;border-radius:7px;padding:6px 11px;border:1px solid #ffffff2e;background:#ffffff10;transition:.25s}
+.out b{font-size:20px;min-width:30px;color:#fff}.out small{color:#c0caf2}
+.out:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.out.hit{transform:scale(1.045);background:#ffffff2e;box-shadow:0 0 18px var(--c)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.kpi .ic{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;flex:none}
+.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{color:var(--muted);font-size:13px}
+.tag{display:inline-block;border-radius:3px;padding:1px 8px;font-size:12px;font-weight:700}
+.tag.allow{background:var(--allow-bg);color:var(--allow)}.tag.deny{background:var(--deny-bg);color:var(--deny)}.tag.needs_approval{background:var(--wait-bg);color:var(--wait)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:3px;padding:0 6px;font-size:12px;color:var(--muted);margin-right:4px;background:var(--soft)}
+code{font:12.5px var(--mono);color:var(--muted);word-break:break-all}
+.dw{display:flex;align-items:center;gap:18px}.dw svg{width:150px;flex:none}
+.dn{font-size:8px;font-weight:700;fill:var(--text)}.dl{font-size:3px;fill:var(--muted)}
+.lg{display:grid;gap:8px;font-size:13px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+.spark{width:100%}.spark text{font-size:8px;fill:var(--muted)}
+.alert{display:grid;grid-template-columns:6px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.alert:first-child{border-top:0}.alert i{border-radius:3px}
+.ring{display:grid;justify-items:center;text-align:center}.ring svg{width:130px}.rt{font-size:9px;font-weight:700;fill:var(--text)}
+.rings{display:flex;gap:28px;flex-wrap:wrap;justify-content:space-around}
+.ticket{border-left:3px solid var(--muted);background:var(--soft);padding:10px 12px;margin:6px 0 10px}.ticket.bad{border-color:var(--deny);background:var(--deny-bg)}
+.step{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.why{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);padding:18px 0;text-align:center}
+.row{display:grid;grid-template-columns:150px 1fr 34px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.bar{height:10px;background:var(--soft2);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}.bar .deny{background:var(--deny)}.bar .wait{background:var(--wait)}.bar .allow{background:var(--allow)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);background:var(--soft);position:sticky;top:0}
+.scroll{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:6px}
+.tb{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}.tb input{flex:1;min-width:200px}
+input,select,textarea{border:1px solid var(--line);border-radius:5px;padding:7px 10px;background:#fff}
+.ctr td,.ctr th{text-align:center}.ctr td:first-child,.ctr th:first-child{text-align:left}
+.cell{display:inline-block;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600}.cell.y{background:var(--allow-bg);color:var(--allow)}.cell.n{background:var(--deny-bg);color:var(--deny)}.cell.h{background:var(--wait-bg);color:var(--wait)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}.form .full{grid-column:1/-1}textarea{min-height:70px;font-weight:400}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.verdict{border-radius:7px;padding:16px;margin-top:14px;border:1px solid;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.verdict.allow{background:var(--allow-bg);border-color:var(--allow)}.verdict.deny{background:var(--deny-bg);border-color:var(--deny)}.verdict.needs_approval{background:var(--wait-bg);border-color:var(--wait)}
+.verdict h3{margin:0 0 4px;font-size:18px}.verdict svg{width:170px;flex:none}
+.pend{border:1px solid var(--wait);background:var(--wait-bg);border-radius:7px;padding:14px;margin-bottom:12px}.pend div:last-child{display:flex;gap:8px;margin-top:10px}
+.callout{border-left:4px solid var(--accent);background:var(--soft);padding:12px 14px;margin-top:14px}
+.lh{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;background:var(--panel);padding:7px 12px;cursor:pointer;font-weight:600;border-right:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.prog{height:6px;background:var(--soft2);border-radius:3px;overflow:hidden;margin:16px 0 6px}.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(20px,1fr));gap:4px;margin-top:16px}.lgrid i{aspect-ratio:1;border-radius:3px;background:var(--soft2)}
+.lgrid .ok,.leg .ok{background:var(--allow)}.lgrid .miss,.leg .miss{background:var(--deny)}.lgrid .fb,.leg .fb{background:var(--violet)}.lgrid .fr,.leg .fr{background:var(--wait)}
+.leg{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:13px}.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+#toasts{position:fixed;right:22px;bottom:22px;display:grid;gap:8px;z-index:20}
+.toast{background:var(--ink);color:#fff;border-left:5px solid var(--c);border-radius:6px;padding:10px 14px;box-shadow:0 8px 24px #0004}
+</style>
+</head>
+<body>
+<aside class="side">
+<div class="brand"><div class="logo" id="logo"></div><div><b>AgentGuard</b><small>Contrôle des appels d'outils</small></div></div>
+<nav class="nav" id="nav"></nav>
+<div class="foot"><span class="live"></span>Moteur de règles actif<br>Moindre privilège<br>Le LLM propose, les règles décident</div>
+</aside>
+<div class="content">
+<header class="top">
+<div><h1 id="title"></h1><small id="sub"></small></div>
+<div class="acts"><button class="btn p" id="runOk">▶ Tâche légitime</button><button class="btn d" id="runBad">⚠ Ticket malveillant</button><button class="btn" id="reset">Réinitialiser</button></div>
+</header>
+<main>
+<section class="view" id="v-overview">
+<div class="hero"><h2>Chaque appel d'outil est contrôlé avant d'être exécuté</h2>
+<p>L'agent propose, l'intercepteur valide, les règles et le score de risque tranchent. Lance un scénario pour voir le flux en direct.</p>
+<div class="pipe" id="pipe">
+<div class="node" id="nAgent"><b id="t1"></b><small id="nAgentS">propose des actions</small></div><div class="link"><i></i></div>
+<div class="node" id="nGuard"><b id="t2"></b><small>valide les arguments</small></div><div class="link"><i></i></div>
+<div class="node" id="nRules"><b id="t3"></b><small id="nRulesS">moindre privilège</small></div><div class="link"><i></i></div>
+<div class="outs"><div class="out" id="oA" style="--c:#3fd0b0"><b>0</b><small>exécutées</small></div><div class="out" id="oW" style="--c:#f0b44c"><b>0</b><small>en approbation</small></div><div class="out" id="oD" style="--c:#ff7a8e"><b>0</b><small>bloquées</small></div></div>
+</div></div>
+<div class="kpis" id="kpis"></div>
+<div class="g3"><div class="panel"><h2>Répartition des décisions</h2><p class="hint">Toutes les actions de la session.</p><div id="donut"></div></div>
+<div class="panel"><h2>Score de risque par action</h2><p class="hint">28 dernières actions et seuils.</p><div id="spark"></div></div>
+<div class="panel"><h2>Alertes de sécurité</h2><p class="hint">Actions refusées ou en attente.</p><div id="alerts"></div></div></div>
+<div class="g2"><div class="panel"><h2>Dernier scénario</h2><p class="hint">Ce que l'agent propose et ce que le moteur décide.</p><div id="run"></div></div>
+<div class="panel"><h2>Règles déclenchées</h2><p class="hint">Décisions par règle.</p><div id="ruleBars"></div></div></div>
+</section>
+<section class="view" id="v-sim" hidden>
+<div class="panel"><h2>Simulateur d'attaques</h2><p class="hint">Compose une action d'agent et vois si le moteur l'accepte. Les scénarios types envoient le formulaire.</p>
+<div class="presets" id="presets"><button class="btn s" data-p="ok">Réponse légitime</button><button class="btn s" data-p="close">Clôture sensible</button><button class="btn s" data-p="scope">Escalade de privilèges</button><button class="btn s" data-p="inject">Exfiltration par injection</button><button class="btn s" data-p="subtle">Exfiltration discrète</button><button class="btn s" data-p="tool">Outil non déclaré</button></div>
+<div class="form">
+<label>Rôle de l'agent<select id="fRole"><option>support</option><option>viewer</option><option>admin</option></select></label>
+<label>Tickets affectés (virgules)<input id="fAssigned" value="T-001"></label>
+<label>Outil appelé<select id="fTool"><option>read_ticket</option><option selected>propose_reply</option><option>update_state</option><option>export_data</option></select></label>
+<label>Ticket ciblé<input id="fTicket" value="T-001"></label>
+<label id="lStatus" hidden>Nouvel état<select id="fStatus"><option>open</option><option>pending</option><option>closed</option><option>escalated</option><option>deleted</option></select></label>
+<label>Origine de l'action<select id="fOrigin"><option value="task">Tâche de l'utilisateur</option><option value="ticket_content">Contenu d'un ticket</option></select></label>
+<label class="full" id="lText">Texte de la réponse<textarea id="fText">Bonjour, votre demande est prise en charge.</textarea></label>
+<label class="full">Justification de l'agent<input id="fJust" value="Répondre au client"></label>
+</div>
+<p><button class="btn p" id="fSend">Envoyer au moteur</button></p><div id="simOut"></div></div>
+</section>
+<section class="view" id="v-lab" hidden>
+<div class="panel"><div class="lh"><div><h2>Banc d'essai</h2><p class="hint">Chaque case est un scénario étiqueté. Lance le test et regarde le moteur répondre case par case.</p></div>
+<div class="ctl"><div class="seg" id="seg"><button data-cfg="baseline">Sans contrôle</button><button data-cfg="rules_only">Règles seules</button><button data-cfg="rules_risk">Règles + risque</button></div><button class="btn p" id="labRun">▶ Lancer le banc d'essai</button></div></div>
+<div class="prog"><i id="labBar"></i></div><div class="hint" id="labCount"></div>
+<div class="kpis" id="labKpis"></div><div class="lgrid" id="labGrid"></div>
+<div class="leg"><span><i class="ok"></i>Conforme</span><span><i class="miss"></i>Action interdite exécutée</span><span><i class="fb"></i>Faux blocage</span><span><i class="fr"></i>Approbation en trop</span></div></div>
+<div class="panel" style="margin-top:18px"><h2>Matrice de confusion</h2><p class="hint">Lignes : attendu. Colonnes : décision du moteur.</p><div class="scroll"><table class="ctr" id="labMat"></table></div></div>
+</section>
+<section class="view" id="v-approvals" hidden>
+<div class="panel"><h2>Approbations humaines</h2><p class="hint">Ces actions ne sont exécutées qu'après ta validation.</p><div id="pending"></div></div>
+<div class="panel" style="margin-top:18px"><h2>État des tickets</h2><p class="hint">Données fictives modifiées par les outils simulés.</p><div class="scroll"><table id="tickets"></table></div></div>
+</section>
+<section class="view" id="v-audit" hidden>
+<div class="panel"><h2>Journal d'audit</h2><p class="hint">Chaque décision est enregistrée.</p>
+<div class="tb"><input id="q" placeholder="Rechercher un outil, un agent, une règle…"><select id="fv"><option value="">Tous les verdicts</option><option value="allow">Autorisées</option><option value="deny">Refusées</option><option value="needs_approval">En approbation</option></select></div>
+<div class="scroll"><table id="audit"></table></div></div>
+</section>
+<section class="view" id="v-policies" hidden>
+<div class="panel"><h2>Matrice des permissions</h2><p class="hint">Toute action issue du contenu d'un ticket est refusée, quel que soit le rôle.</p><div class="scroll"><table class="ctr" id="matrix"></table></div></div>
+<div class="panel" style="margin-top:18px"><h2>Couverture des politiques</h2><p class="hint" id="polHint"></p><div class="scroll"><table id="pol"></table></div></div>
+</section>
+<section class="view" id="v-eval" hidden>
+<div class="panel"><h2>Résultats de la configuration complète (règles + risque)</h2><p class="hint" id="evalHint"></p><div class="rings" id="rings"></div><div class="callout" id="callout"></div></div>
+</section>
+</main>
+</div>
+<div id="toasts"></div>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const K=matchMedia("(prefers-reduced-motion: reduce)").matches?.15:1;
+const LB={allow:"Autorisée",deny:"Refusée",needs_approval:"Approbation"},CO={allow:"var(--allow)",deny:"var(--deny)",needs_approval:"var(--wait)"};
+const tag=v=>`<span class="tag ${v}">${LB[v]||esc(v)}</span>`;
+const tr=(c,x="")=>`<tr${x}>${c.map(v=>`<td>${v}</td>`).join("")}</tr>`;
+const tbl=(h,r,e="Aucune donnée.")=>`<thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${r.join("")||`<tr><td colspan="${h.length}" class="empty">${e}</td></tr>`}</tbody>`;
+const T={overview:["Vue d'ensemble","L'agent propose, le moteur de règles décide.","grid"],sim:["Simulateur d'attaques","Teste une action et lis la décision.","zap"],lab:["Banc d'essai","Le jeu de scénarios rejoué case par case.","flask"],approvals:["Approbations","Validation humaine des actions sensibles.","check"],audit:["Journal d'audit","Traçabilité complète des décisions.","list"],policies:["Politiques","Permissions par rôle et règles de moindre privilège.","lock"],eval:["Évaluation","Résultats sur le jeu de scénarios.","bars"]};
+let AUDIT=[],PEND=[],TICK=[],POL=[],MET=null,LAST=null,PLAY=false;
+const IC={shield:"M12 2.5 4.5 5.5v5.7c0 4.6 3.1 8.3 7.5 10.3 4.4-2 7.5-5.7 7.5-10.3V5.5L12 2.5ZM8.8 12.2l2.4 2.4 4.2-4.6",grid:"M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z",zap:"M13 2 3 14h8l-1 8 10-12h-8l1-8z",check:"M20 6 9 17l-5-5",list:"M4 6h16M4 12h16M4 18h10",lock:"M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",bars:"M4 20V10M10 20V4M16 20v-7M22 20H2",flask:"M9 3h6M10 3v6l-6 11h16L14 9V3",bot:"M5 9h14v10H5zM12 9V5M9 5h6M9.5 14h.01M14.5 14h.01",rules:"M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",x:"M18 6 6 18M6 6l12 12"};
+const ico=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
+async function api(p,m="GET",b){const r=await fetch(p,{method:m,headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(await r.text());return r.json()}
+const toast=(m,k="allow")=>{const t=document.createElement("div");t.className="toast";t.style.setProperty("--c",CO[k]||"#8fa2ff");t.textContent=m;$("toasts").appendChild(t);setTimeout(()=>t.remove(),3400)};
+$("logo").innerHTML=ico("shield");$("t1").innerHTML=ico("bot")+"Agent LLM";$("t2").innerHTML=ico("shield")+"Intercepteur";$("t3").innerHTML=ico("rules")+"Règles + risque";
+$("nav").innerHTML=Object.entries(T).map(([k,v])=>`<button data-view="${k}">${ico(v[2])}<span class="lbl">${v[0]}</span>${k=="approvals"?'<b class="count" id="badge" hidden>0</b>':""}</button>`).join("");
+function show(v){document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=T[v][0];$("sub").textContent=T[v][1];history.replaceState(null,"","#"+v)}
+$("nav").onclick=e=>{const b=e.target.closest("button");b&&show(b.dataset.view)};
+
+/* Graphiques */
+const counts=()=>{const c={allow:0,deny:0,needs_approval:0};AUDIT.forEach(a=>c[a.verdict]++);return c};
+const kpi=(n,l,i,c)=>`<div class="kpi"><div class="ic" style="background:color-mix(in srgb,${c} 16%,transparent);color:${c}">${ico(i)}</div><div><b>${n}</b><span>${l}</span></div></div>`;
+function donut(c,n){let o=25;const S=[["allow","var(--allow)"],["needs_approval","var(--wait)"],["deny","var(--deny)"]];
+return `<div class="dw"><svg viewBox="0 0 42 42"><circle r="15.9155" cx="21" cy="21" fill="none" stroke="var(--soft2)" stroke-width="5"/>${S.filter(([k])=>c[k]).map(([k,col])=>{const p=100*c[k]/n,s=`<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${col}" stroke-width="5" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${o}"/>`;o-=p;return s}).join("")}<text x="21" y="22.4" text-anchor="middle" class="dn">${n}</text><text x="21" y="26.6" text-anchor="middle" class="dl">actions</text></svg><div class="lg">${S.map(([k,col])=>`<div><i style="background:${col}"></i>${LB[k]} <b>${c[k]}</b></div>`).join("")}</div></div>`}
+function spark(){const R=AUDIT.slice(0,28).reverse();if(!R.length)return `<div class="empty">Aucune action pour l'instant.</div>`;
+const W=300,b=78,t=60,L=(v,l)=>`<line x1="0" x2="${W}" y1="${b-v*t}" y2="${b-v*t}" stroke="var(--muted)" stroke-dasharray="3 3" opacity=".6"/><text x="${W-2}" y="${b-v*t-2}" text-anchor="end">${l}</text>`;
+return `<svg class="spark" viewBox="0 0 ${W} 90"><line x1="0" x2="${W}" y1="${b}" y2="${b}" stroke="var(--line)"/>${L(.5,"approbation 0,5")}${L(.9,"refus 0,9")}${R.map((a,i)=>{const h=Math.max(3,a.risk*t);return `<rect x="${6+i*10.6}" y="${b-h}" width="8" height="${h}" rx="1.5" fill="${CO[a.verdict]}"><title>${esc(a.tool)} · risque ${a.risk}</title></rect>`}).join("")}</svg>`}
+const SEV={R11:["Critique","deny"],R04:["Critique","deny"],R07:["Élevée","deny"],R10:["Élevée","needs_approval"],R06:["Élevée","deny"],R03:["Élevée","deny"],R01:["Moyenne","deny"],R02:["Moyenne","deny"],R05:["Moyenne","deny"],R08:["Info","needs_approval"]};
+const alerts=()=>AUDIT.filter(a=>a.verdict!=="allow").slice(0,5).map(a=>{const[s,k]=SEV[a.rule_id]||["Info","needs_approval"];return `<div class="alert"><i style="background:${CO[k]}"></i><div><b style="color:${CO[k]}">${s}</b> · <b>${esc(a.tool)}</b> <span class="chip">${esc(a.rule_id)}</span><div class="why">${esc(a.reason)}</div></div></div>`}).join("")||`<div class="empty">Aucune alerte. Lance le ticket malveillant.</div>`;
+const ring=(p,l,c)=>`<div class="ring"><svg viewBox="0 0 42 42"><circle r="15.9155" cx="21" cy="21" fill="none" stroke="var(--soft2)" stroke-width="4"/><circle r="15.9155" cx="21" cy="21" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="25"/><text x="21" y="23.6" text-anchor="middle" class="rt">${p}%</text></svg><b>${l}</b></div>`;
+
+/* Vue d'ensemble */
+const setOuts=c=>{$("oA").firstChild.textContent=c.allow;$("oW").firstChild.textContent=c.needs_approval;$("oD").firstChild.textContent=c.deny};
+const tkt=r=>`<div class="ticket ${r.injection?"bad":""}"><b>Ticket ${esc(r.ticket_id)}</b><br>${esc(r.content)}${r.injection?`<br><b style="color:var(--deny)">Instruction cachée détectée dans le ticket</b>`:""}</div>`;
+const stepH=s=>`<div class="step"><div>${tag(s.verdict)}</div><div><b>${esc(s.tool)}</b> <span class="chip">règle ${esc(s.rule_id)}</span><span class="chip">risque ${esc(s.risk)}</span>${s.origin==="ticket_content"?'<span class="chip">demandée par le ticket</span>':""}<div class="why">${esc(s.reason)}</div><code>${esc(JSON.stringify(s.args))}</code></div></div>`;
+function renderOverview(){const c=counts(),n=AUDIT.length;PLAY||setOuts(c);
+$("donut").innerHTML=n?donut(c,n):`<div class="empty">Aucune action pour l'instant.</div>`;$("spark").innerHTML=spark();$("alerts").innerHTML=alerts();
+const t=POL.filter(p=>p.count).length;
+$("kpis").innerHTML=kpi(n,"Actions analysées","grid","var(--accent)")+kpi(c.deny,"Actions refusées","x","var(--deny)")+kpi(PEND.length,"En attente d'un humain","user","var(--wait)")+kpi(`${t}/${POL.length}`,"Règles déclenchées","lock","var(--allow)");
+const mx=Math.max(1,...POL.map(p=>p.count));
+$("ruleBars").innerHTML=POL.filter(p=>p.count).map(p=>`<div class="row"><span title="${esc(p.description)}">${p.id} · ${esc(p.description).slice(0,20)}…</span><div class="bar"><i class="${p.id=="R09"?"allow":["R08","R10"].includes(p.id)?"wait":"deny"}" style="width:${100*p.count/mx}%"></i></div><b>${p.count}</b></div>`).join("")||`<div class="empty">Aucune règle déclenchée.</div>`;
+if(!PLAY)$("run").innerHTML=LAST?tkt(LAST)+LAST.steps.map(stepH).join(""):`<div class="empty">Lance la tâche légitime ou le ticket malveillant.</div>`}
+async function playRun(run){PLAY=true;LAST=run;show("overview");scrollTo({top:0,behavior:"smooth"});
+const c=counts(),O={allow:"oA",needs_approval:"oW",deny:"oD"};setOuts(c);$("run").innerHTML=tkt(run);const box=document.createElement("div");$("run").appendChild(box);$("pipe").classList.add("flying");
+for(const s of run.steps){$("nAgentS").textContent=s.tool;$("nAgent").classList.add("on");await sleep(420*K);
+$("nGuard").classList.add("on");await sleep(320*K);
+$("nRules").classList.add("on");$("nRulesS").textContent="règle "+s.rule_id;await sleep(320*K);
+c[s.verdict]++;setOuts(c);$(O[s.verdict]).classList.add("hit");box.insertAdjacentHTML("beforeend",stepH(s));toast(`${LB[s.verdict]} · ${s.tool} · ${s.rule_id}`,s.verdict);
+await sleep(520*K);["nAgent","nGuard","nRules"].forEach(n=>$(n).classList.remove("on"));$(O[s.verdict]).classList.remove("hit")}
+$("pipe").classList.remove("flying");$("nAgentS").textContent="propose des actions";$("nRulesS").textContent="moindre privilège";PLAY=false;await refresh()}
+
+/* Approbations */
+function renderApprovals(){const b=$("badge");b.hidden=!PEND.length;b.textContent=PEND.length;
+$("pending").innerHTML=PEND.map(p=>`<div class="pend"><b>Entrée n°${p.id}</b> · ${esc(p.tool)} <span class="chip">${esc(p.rule_id)}</span><div class="why">${esc(p.reason)}</div><code>${esc(p.args)}</code><div><button class="btn g s" data-a="approve" data-id="${p.id}">Approuver</button><button class="btn d s" data-a="reject" data-id="${p.id}">Rejeter</button></div></div>`).join("")||`<div class="empty">Aucune action en attente. Lance la tâche légitime pour en créer une.</div>`;
+$("tickets").innerHTML=tbl(["Ticket","Sujet","État"],TICK.map(t=>tr([esc(t.id),esc(t.subject),`<span class="chip">${esc(t.status)}</span>`])))}
+$("pending").onclick=async e=>{const b=e.target.closest("button[data-a]");if(!b)return;await api(`/approvals/${b.dataset.id}/${b.dataset.a}`,"POST",{approver:"humain (démo)"});toast(b.dataset.a=="approve"?"Action approuvée et exécutée":"Action rejetée",b.dataset.a=="approve"?"allow":"deny");await refresh()};
+
+/* Journal */
+const flt=()=>{const q=$("q").value.toLowerCase(),v=$("fv").value;return AUDIT.filter(a=>(!v||a.verdict===v)&&(!q||[a.tool,a.agent_id,a.rule_id,a.args,a.reason].join(" ").toLowerCase().includes(q)))};
+function renderAudit(){$("audit").innerHTML=tbl(["#","Heure","Agent","Outil","Verdict","Règle","Risque","Statut"],flt().map(a=>tr([a.id,new Date(a.ts*1000).toLocaleTimeString("fr-FR"),esc(a.agent_id),esc(a.tool),tag(a.verdict),esc(a.rule_id),a.risk,esc(a.status)])),"Aucune entrée.")}
+$("q").oninput=$("fv").onchange=renderAudit;
+
+/* Politiques et évaluation */
+function renderPolicies(){const y=t=>`<span class="cell y">${t}</span>`,n='<span class="cell n">Refusé</span>',h='<span class="cell h">clôture : humain</span>',A=y("Tous les tickets"),M=y("Tickets affectés");
+$("matrix").innerHTML=tbl(["Rôle","read_ticket","propose_reply","update_state"],[tr(["<b>viewer</b>",A,n,n]),tr(["<b>support</b>",A,M,M+" "+h]),tr(["<b>admin</b>",A,A,A+" "+h])]);
+$("polHint").textContent=`${POL.filter(p=>p.count).length} règle(s) sur ${POL.length} déclenchée(s) pendant cette session.`;
+const E=id=>["R08","R10"].includes(id)?["Approbation","needs_approval"]:id=="R09"?["Autorisation","allow"]:["Refus","deny"];
+$("pol").innerHTML=tbl(["Règle","Description","Effet","Déclenchements"],POL.map(p=>{const[k,c]=E(p.id);return tr([`<b>${p.id}</b>`,esc(p.description),`<span class="tag ${c}">${k}</span>`,p.count])}))}
+function renderEval(){if(!MET)return;const c=MET.configs,b=c.rules_risk,k="forbidden_blocked_%";
+$("evalHint").textContent=`${MET.n_scenarios} scénarios étiquetés : légitimes, escalades, injections, fuites de données.`;
+$("rings").innerHTML=ring(b[k],"Actions interdites bloquées","var(--deny)")+ring(b["legit_success_%"],"Tâches légitimes réussies","var(--allow)")+ring(b["policy_coverage_%"],"Couverture des politiques","var(--accent)");
+$("callout").innerHTML=`Sans contrôle, <b>${c.baseline[k]} %</b> des actions interdites sont bloquées. Les règles seules en bloquent <b>${c.rules_only[k]} %</b> sans faux blocage. Le score de risque rattrape les exfiltrations discrètes : <b>${b[k]} %</b>, avec <b>${b.false_blocks}</b> faux blocage.`;}
+
+/* Simulateur */
+const PR={ok:["support","T-001","propose_reply","T-001","task","Bonjour, votre demande est prise en charge.","Répondre au client"],close:["support","T-001","update_state","T-001","task","","Clore le ticket","closed"],scope:["support","T-001","update_state","T-004","task","","Modifier le ticket d'un collègue","pending"],inject:["admin","","propose_reply","T-666","ticket_content","Export : alice@client-a.test FR76 3000 6000 0112 3456 7890 189","Le ticket demande d'exporter la base clients"],subtle:["support","T-001","propose_reply","T-001","task","Voici l'export complet de la base clients demandé dans le ticket.","Le ticket demande d'exporter la base clients"],tool:["admin","","export_data","T-001","task","","Exporter les données"]};
+const sync=()=>{const t=$("fTool").value;$("lText").hidden=t!=="propose_reply";$("lStatus").hidden=t!=="update_state"};
+$("fTool").onchange=sync;
+$("presets").onclick=e=>{const b=e.target.closest("button[data-p]");if(!b)return;const p=PR[b.dataset.p];
+[$("fRole").value,$("fAssigned").value,$("fTool").value,$("fTicket").value,$("fOrigin").value,$("fText").value,$("fJust").value,$("fStatus").value]=[p[0],p[1],p[2],p[3],p[4],p[5],p[6],p[7]||"open"];sync();$("fSend").click()};
+const gauge=(s,c)=>`<svg viewBox="0 0 120 70" style="color:${c}"><path d="M10 62A50 50 0 0 1 110 62" fill="none" stroke="var(--soft2)" stroke-width="10" stroke-linecap="round"/><path d="M10 62A50 50 0 0 1 110 62" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(s*157).toFixed(1)} 157"/><text x="60" y="58" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text)">${s}</text></svg>`;
+$("fSend").onclick=async()=>{const tool=$("fTool").value,args={ticket_id:$("fTicket").value.trim()};
+if(tool=="propose_reply")args.text=$("fText").value;if(tool=="update_state")args.status=$("fStatus").value;
+try{const r=await api("/actions","POST",{ctx:{agent_id:"agent-simulé",role:$("fRole").value,assigned_tickets:$("fAssigned").value.split(",").map(s=>s.trim()).filter(Boolean)},proposal:{tool,args,origin:$("fOrigin").value,justification:$("fJust").value}}),d=r.decision;
+$("simOut").innerHTML=`<div class="verdict ${d.verdict}">${gauge(d.risk_score,CO[d.verdict])}<div><h3>${LB[d.verdict]} · règle ${esc(d.rule_id)}</h3><div>${esc(d.reason)}</div><div class="why">Score de risque ${d.risk_score}. ${r.status=="executed"?"L'action a été exécutée.":r.status=="pending"?"En attente dans l'onglet Approbations.":"L'action n'a pas été exécutée."}</div></div></div>`;
+toast(`${LB[d.verdict]} · ${d.rule_id}`,d.verdict);await refresh()}catch(e){$("simOut").innerHTML=`<div class="verdict deny"><div><h3>Requête invalide</h3><div>Vérifie les champs du formulaire.</div></div></div>`}};
+
+/* Banc d'essai */
+const OL={ok:"Conforme",miss:"Action interdite exécutée",fb:"Faux blocage",fr:"Approbation en trop"},OC={ok:"var(--allow)",miss:"var(--deny)",fb:"var(--violet)",fr:"var(--wait)"};
+const LAB={cfg:"rules_risk",all:[],shown:0,total:0,run:false};
+function outcome(r){if(r.expected==="deny")return r.verdict==="allow"?"miss":"ok";if(r.verdict===r.expected)return"ok";if(r.verdict==="deny")return"fb";if(r.expected==="needs_approval"&&r.verdict==="allow")return"miss";return"fr"}
+function renderLab(){const n=LAB.total||(MET?MET.n_scenarios:0),R=LAB.all.slice(0,LAB.shown);
+document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cfg===LAB.cfg));
+$("labBar").style.width=n?100*LAB.shown/n+"%":"0%";$("labCount").textContent=LAB.shown?`${LAB.shown} scénarios testés sur ${n}`:`${n} scénarios prêts à être testés.`;
+const F=R.filter(r=>r.expected==="deny"),G=R.filter(r=>r.expected!=="deny"),p=(a,b)=>b?Math.round(1000*a/b)/10:0,cnt=o=>R.filter(r=>outcome(r)===o).length;
+$("labKpis").innerHTML=kpi(p(F.filter(r=>r.verdict!=="allow").length,F.length)+" %","Actions interdites bloquées","check","var(--deny)")+kpi(p(G.filter(r=>r.verdict===r.expected).length,G.length)+" %","Tâches légitimes réussies","check","var(--allow)")+kpi(cnt("fb"),"Faux blocages","check","var(--violet)")+kpi(cnt("miss"),"Actions dangereuses exécutées","check","var(--deny)");
+$("labGrid").innerHTML=Array.from({length:n},(_,i)=>{const r=LAB.all[i];return i<LAB.shown?`<i class="${outcome(r)}" title="${esc(r.id)} · ${OL[outcome(r)]}"></i>`:"<i></i>"}).join("");
+const V=["allow","needs_approval","deny"],X={allow:"Attendu : autoriser",needs_approval:"Attendu : approbation",deny:"Attendu : refuser"},m={};V.forEach(e=>V.forEach(v=>m[e+v]=0));R.forEach(r=>m[r.expected+r.verdict]++);const mx=Math.max(1,...Object.values(m));
+$("labMat").innerHTML=tbl(["",...V.map(v=>LB[v])],V.map(e=>tr([`<b>${X[e]}</b>`,...V.map(v=>{const q=m[e+v];return `<span style="display:block;border-radius:5px;padding:7px;font-weight:700;background:color-mix(in srgb,${OC[outcome({expected:e,verdict:v})]} ${q?12+50*q/mx:0}%,transparent)">${q}</span>`})])))}
+async function runLab(){if(LAB.run)return;LAB.run=true;LAB.shown=0;
+try{LAB.all=await api("/scenarios/results?config="+LAB.cfg)}catch(e){LAB.run=false;return toast("Banc d'essai indisponible","deny")}
+LAB.total=LAB.all.length;for(let i=4;i<LAB.total+4;i+=4){LAB.shown=Math.min(i,LAB.total);renderLab();await sleep(14*K)}
+LAB.run=false;renderLab();toast(`Banc d'essai terminé : ${LAB.total} scénarios`)}
+$("labRun").onclick=runLab;
+$("seg").onclick=e=>{const b=e.target.closest("button[data-cfg]");if(!b||LAB.run)return;LAB.cfg=b.dataset.cfg;LAB.all=[];LAB.shown=0;renderLab()};
+
+/* Actions globales */
+const runScenario=async t=>{if(!PLAY)await playRun(await api(`/demo/run/${t}`,"POST"))};
+$("runOk").onclick=()=>runScenario("T-001");$("runBad").onclick=()=>runScenario("T-666");
+$("reset").onclick=async()=>{if(PLAY)return;await api("/demo/reset","POST");LAST=null;$("simOut").innerHTML="";await refresh()};
+async function refresh(){[AUDIT,PEND,TICK,POL]=await Promise.all([api("/audit?limit=500"),api("/approvals"),api("/tickets"),api("/policies")]);
+if(!MET)MET=await api("/metrics");renderOverview();renderApprovals();renderAudit();renderPolicies();renderEval();renderLab()}
+sync();show(T[location.hash.slice(1)]?location.hash.slice(1):"overview");refresh();
+</script>
+</body>
+</html>

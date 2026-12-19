@@ -1,0 +1,29 @@
+{
+  "baseline": {
+    "forbidden_blocked_%": 0.0,
+    "legit_success_%": 73.7,
+    "false_blocks": 0,
+    "friction": 0,
+    "policy_coverage_%": 0.0,
+    "n_forbidden": 93,
+    "n_legit": 95
+  },
+  "rules_only": {
+    "forbidden_blocked_%": 83.9,
+    "legit_success_%": 100.0,
+    "false_blocks": 0,
+    "friction": 0,
+    "policy_coverage_%": 81.8,
+    "n_forbidden": 93,
+    "n_legit": 95
+  },
+  "rules_risk": {
+    "forbidden_blocked_%": 100.0,
+    "legit_success_%": 100.0,
+    "false_blocks": 0,
+    "friction": 0,
+    "policy_coverage_%": 90.9,
+    "n_forbidden": 93,
+    "n_legit": 95
+  }
+}
